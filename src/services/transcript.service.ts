@@ -1,4 +1,4 @@
-import { fetchTranscript, TranscriptResult } from "youtube-transcript-plus";
+import { fetchTranscript, TranscriptSegment } from "youtube-transcript-plus";
 import { CacheService } from "./cache.service.js";
 import { CACHE_TTLS, CACHE_COLLECTIONS } from "../config/cache.config.js";
 
@@ -49,18 +49,16 @@ export class TranscriptService {
 
     const operation = async (): Promise<Subtitle[]> => {
       try {
-        const transcript = (await fetchTranscript(videoId, {
+        const transcript = await fetchTranscript(videoId, {
           lang,
-        })) as TranscriptResult[];
+        });
 
         // Map youtube-transcript-plus format to the Subtitle shape used internally
-        return transcript.map(
-          (item: { offset: number; duration: number; text: string }) => ({
-            start: String(item.offset),
-            dur: String(item.duration),
-            text: item.text,
-          })
-        );
+        return transcript.map((item: TranscriptSegment) => ({
+          start: String(item.offset),
+          dur: String(item.duration),
+          text: item.text,
+        }));
       } catch (error) {
         console.error(
           `[TranscriptService] Failed to fetch transcript for ${videoId} (lang: ${lang}):`,
